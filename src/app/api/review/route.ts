@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
-
 export interface ReviewResult {
   bugs: string[];
   security: string[];
@@ -15,6 +11,16 @@ export interface ReviewResult {
 
 export async function POST(request: Request) {
   try {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Server configuration error. GROQ_API_KEY is not set." },
+        { status: 500 }
+      );
+    }
+
+    const groq = new Groq({ apiKey });
+
     const { code, language } = await request.json();
 
     if (!code || typeof code !== "string") {

@@ -1,16 +1,29 @@
 import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
-
 export async function GET() {
   try {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { success: false, error: "GROQ_API_KEY is not set." },
+        { status: 500 }
+      );
+    }
+
+    const groq = new Groq({ apiKey });
+
     const completion = await groq.chat.completions.create({
       messages: [
-        { role: "system", content: "You are a helpful assistant. Reply concisely in plain text only." },
-        { role: "user", content: "Say 'Hello from Groq!' in 3 words or less." },
+        {
+          role: "system",
+          content:
+            "You are a helpful assistant. Reply concisely in plain text only.",
+        },
+        {
+          role: "user",
+          content: "Say 'Hello from Groq!' in 3 words or less.",
+        },
       ],
       model: "qwen/qwen3.6-27b",
       temperature: 0.5,
@@ -30,6 +43,9 @@ export async function GET() {
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: message },
+      { status: 500 }
+    );
   }
 }

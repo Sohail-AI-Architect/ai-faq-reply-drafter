@@ -2,12 +2,18 @@ import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 import { findRelevantFAQs } from "@/lib/faq-data";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
-
 export async function POST(request: Request) {
   try {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Server configuration error. GROQ_API_KEY is not set." },
+        { status: 500 }
+      );
+    }
+
+    const groq = new Groq({ apiKey });
+
     const { question } = await request.json();
 
     if (!question || typeof question !== "string") {
@@ -76,17 +82,14 @@ ${faqContext}`,
     });
 
     let draft = completion.choices[0]?.message?.content || "";
-    console.log("[draft-reply] Raw AI response length:", draft.length);
-    console.log("[draft-reply] Raw AI response preview:", draft.slice(0, 200));
 
     // Strip all <think>...</think> blocks (handles unclosed tags too)
     draft = draft.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
-    console.log("[draft-reply] After stripping, length:", draft.length);
-    console.log("[draft-reply] Draft preview:", draft.slice(0, 200));
 
     // If the model only returned think tags with no reply content
     if (!draft) {
-      draft = "Thank you for reaching out! We've received your question and a support team member will follow up shortly. In the meantime, please check our help center at help.company.com for quick answers to common questions.";
+      draft =
+        "Thank you for reaching out! We've received your question and a support team member will follow up shortly. In the meantime, please check our help center at help.company.com for quick answers to common questions.";
     }
 
     return NextResponse.json({
