@@ -9,6 +9,75 @@ export interface ReviewResult {
   suggestedCode: string;
 }
 
+async function callGroq(
+  groq: Groq,
+  code: string,
+  langHint: string
+): Promise<string> {
+  const completion = await groq.chat.completions.create({
+    model: "qwen/qwen3.6-27b",
+    max_tokens: 4096,
+    messages: [
+      {
+        role: "system",
+        content: `You are a senior software engineer doing a focused code review. You MUST respond with valid JSON only — no markdown, no explanation outside the JSON.
+
+The JSON must have this exact structure:
+{
+  "bugs": ["string array of bugs, logic errors, runtime failures — each item is one concise finding"],
+  "security": ["string array of security issues — injection, auth flaws, data exposure, etc."],
+  "performance": ["string array of performance issues — N+1, allocations, slow patterns, unnecessary I/O"],
+  "quality": ["string array of code quality issues — naming, structure, readability, DRY, best practices"],
+  "suggestedCode": "the improved/refactored version of the input code as a single string"
+}
+
+Rules:
+- Be specific and actionable — no generic advice.
+- Each item should be one concise sentence (under 150 chars).
+- If a category has no issues, use an empty array [].
+- The suggestedCode should be the best version of the input code, fixing all issues found.
+- Always return valid JSON. No markdown fences, no extra text.
+- Do NOT use <think> tags. Output the JSON directly.`,
+      },
+      {
+        role: "user",
+        content: `Review the following${langHint} code:\n\n\`\`\`\n${code}\n\`\`\``,
+      },
+    ],
+  });
+
+  return completion.choices[0]?.message?.content || "";
+}
+
+function parseReviewResponse(raw: string): ReviewResult | null {
+  // Strip all <think>...</think> blocks (handles unclosed tags too)
+  let cleaned = raw.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+
+  if (!cleaned) return null;
+
+  // Try to parse as JSON
+  try {
+    // Handle cases where model wraps JSON in markdown fences
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      // Validate the structure
+      if (
+        Array.isArray(parsed.bugs) &&
+        Array.isArray(parsed.security) &&
+        Array.isArray(parsed.performance) &&
+        Array.isArray(parsed.quality) &&
+        typeof parsed.suggestedCode === "string"
+      ) {
+        return parsed;
+      }
+    }
+    throw new Error("Invalid JSON structure");
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const apiKey = process.env.GROQ_API_KEY;
@@ -39,59 +108,24 @@ export async function POST(request: Request) {
 
     const langHint = language ? ` (${language})` : "";
 
-    const completion = await groq.chat.completions.create({
-      model: "qwen/qwen3.6-27b",
-      max_tokens: 2048,
-      messages: [
-        {
-          role: "system",
-          content: `You are a senior software engineer doing a focused code review. You MUST respond with valid JSON only — no markdown, no explanation outside the JSON.
+    // First attempt
+    let raw = await callGroq(groq, code, langHint);
+    let parsed = parseReviewResponse(raw);
 
-The JSON must have this exact structure:
-{
-  "bugs": ["string array of bugs, logic errors, runtime failures — each item is one concise finding"],
-  "security": ["string array of security issues — injection, auth flaws, data exposure, etc."],
-  "performance": ["string array of performance issues — N+1, allocations, slow patterns, unnecessary I/O"],
-  "quality": ["string array of code quality issues — naming, structure, readability, DRY, best practices"],
-  "suggestedCode": "the improved/refactored version of the input code as a single string"
-}
+    // If empty or invalid, retry with a stronger hint
+    if (!parsed || (!parsed.bugs.length && !parsed.security.length && !parsed.performance.length && !parsed.quality.length && !parsed.suggestedCode)) {
+      console.warn("[Review] First attempt returned empty/invalid, retrying...");
+      raw = await callGroq(groq, code, langHint);
+      parsed = parseReviewResponse(raw);
+    }
 
-Rules:
-- Be specific and actionable — no generic advice.
-- Each item should be one concise sentence (under 150 chars).
-- If a category has no issues, use an empty array [].
-- The suggestedCode should be the best version of the input code, fixing all issues found.
-- Always return valid JSON. No markdown fences, no extra text.`,
-        },
-        {
-          role: "user",
-          content: `Review the following${langHint} code:\n\n\`\`\`\n${code}\n\`\`\``,
-        },
-      ],
-    });
-
-    let raw = completion.choices[0]?.message?.content || "";
-
-    // Strip all <think>...</think> blocks (handles unclosed tags too)
-    raw = raw.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
-
-    // Try to parse as JSON
-    let parsed: ReviewResult;
-    try {
-      // Handle cases where model wraps JSON in markdown fences
-      const jsonMatch = raw.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        parsed = JSON.parse(jsonMatch[0]);
-      } else {
-        throw new Error("No JSON found in response");
-      }
-    } catch {
-      // Fallback: return raw text as a single quality finding
+    // If still no valid response, return fallback
+    if (!parsed) {
       parsed = {
         bugs: [],
         security: [],
         performance: [],
-        quality: [raw.slice(0, 500)],
+        quality: ["Unable to generate structured review. Please try again."],
         suggestedCode: "",
       };
     }
