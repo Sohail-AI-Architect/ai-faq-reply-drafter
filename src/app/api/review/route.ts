@@ -15,7 +15,7 @@ async function callGroq(
   langHint: string
 ): Promise<string> {
   const completion = await groq.chat.completions.create({
-    model: "qwen/qwen3.6-27b",
+    model: "qwen/qwen3.8-27b",
     max_tokens: 4096,
     messages: [
       {

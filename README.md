@@ -17,7 +17,7 @@ Two working AI tools built with Next.js 14 (App Router), TypeScript, Tailwind CS
 ## The Solution
 
 1. **Code Review Assistant (`/`)** — paste a code snippet and get an instant AI review covering bugs, security, performance, quality, and a refactored version of the code. Results render in a split panel with filter tabs, copy, and Markdown export.
-2. **FAQ Reply Drafter (`/draft`)** — paste a customer question; the app matches it against a curated FAQ knowledge base (10 entries, keyword matcher in `src/lib/faq-data.ts`), passes the top 3 matches to Groq `qwen/qwen3.6-27b`, and returns a professional reply with copy-to-clipboard. If no FAQ matches, it returns a safe fallback draft.
+2. **FAQ Reply Drafter (`/draft`)** — paste a customer question; the app matches it against a curated FAQ knowledge base (10 entries, keyword matcher in `src/lib/faq-data.ts`), passes the top 3 matches to Groq `qwen/qwen3.8-27b`, and returns a professional reply with copy-to-clipboard. If no FAQ matches, it returns a safe fallback draft.
 
 ## Measurable Outcome
 
@@ -39,7 +39,7 @@ flowchart LR
     end
 
     FAQ["FAQ knowledge base + matcher<br/>src/lib/faq-data.ts<br/>findRelevantFAQs()"]
-    GROQ["Groq API<br/>model: qwen/qwen3.6-27b"]
+    GROQ["Groq API<br/>model: qwen/qwen3.8-27b"]
     OUT1["Structured JSON review<br/>bugs / security / performance / quality / suggestedCode"]
     OUT2["Drafted support reply<br/>+ faqsUsed + categories"]
     FB["Fallback draft<br/>(no FAQ match)"]
@@ -60,7 +60,7 @@ flowchart LR
 ### Code Review (`/` → `POST /api/review`)
 
 - Validates `code` (required string, max 10,000 characters) and optional `language`.
-- Calls Groq `qwen/qwen3.6-27b` with a strict JSON prompt, strips `<think>` blocks, and parses `{ bugs, security, performance, quality, suggestedCode }`.
+- Calls Groq `qwen/qwen3.8-27b` with a strict JSON prompt, strips `<think>` blocks, and parses `{ bugs, security, performance, quality, suggestedCode }`.
 - Retries once if the first response is empty or invalid; returns a structured fallback finding if parsing still fails.
 - Client renders findings in tabs (`All Insights`, `Bugs`, `Security`, `Refactored Code`), supports copy and Markdown export.
 
@@ -96,12 +96,18 @@ flowchart LR
   <img src="./docs/screenshots/faq-draft-mobile.png" alt="FAQ Reply Drafter mobile" width="320" />
 </p>
 
+Drafted reply from a live Groq response (`3 FAQs used`):
+
+<p align="center">
+  <img src="./docs/screenshots/faq-draft-success.png" alt="FAQ Reply Drafter successful drafted reply" width="320" />
+</p>
+
 ## Tech Stack
 
 - **Next.js 14.2** (App Router) — API routes keep the Groq API key server-side
 - **TypeScript** (strict) — type safety throughout
 - **Tailwind CSS** — responsive, minimal UI
-- **Groq SDK** — fast inference via `qwen/qwen3.6-27b`
+- **Groq SDK** — fast inference via `qwen/qwen3.8-27b`
 - **lucide-react** — icon system
 
 ## Setup

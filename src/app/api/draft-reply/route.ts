@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       .join("\n\n");
 
     const completion = await groq.chat.completions.create({
-      model: "qwen/qwen3.6-27b",
+      model: "qwen/qwen3.8-27b",
       max_tokens: 2048,
       messages: [
         {

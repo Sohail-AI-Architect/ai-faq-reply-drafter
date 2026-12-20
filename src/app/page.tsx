@@ -225,7 +225,7 @@ export default function CodeReviewerUI() {
                 </span>
               </div>
               <p className="text-xs text-zinc-400">
-                Powered by Groq Qwen-3.6-27B
+                Powered by Groq Qwen-3.8-27B
               </p>
             </div>
           </div>

@@ -25,7 +25,7 @@ export async function GET() {
           content: "Say 'Hello from Groq!' in 3 words or less.",
         },
       ],
-      model: "qwen/qwen3.6-27b",
+      model: "qwen/qwen3.8-27b",
       temperature: 0.5,
       max_tokens: 200,
     });
@@ -37,7 +37,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      model: "qwen/qwen3.6-27b",
+      model: "qwen/qwen3.8-27b",
       response,
       usage: completion.usage,
     });

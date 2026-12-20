@@ -94,7 +94,7 @@ export default function DraftPage() {
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1 text-xs text-zinc-400 mb-5">
             <Zap className="h-3 w-3 text-indigo-400" />
-            Powered by Groq + Qwen-3.6-27B
+            Powered by Groq + Qwen-3.8-27B
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-100 mb-3">
             FAQ Reply Drafter

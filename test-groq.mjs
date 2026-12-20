@@ -29,7 +29,7 @@ if (!apiKey) {
 
 const groq = new Groq({ apiKey });
 
-const MODEL = "qwen/qwen3.6-27b";
+const MODEL = "qwen/qwen3.8-27b";
 
 async function testConnection() {
   console.log("🔄 Testing Groq API connection...\n");
