@@ -9,6 +9,12 @@
 
 Two working AI tools built with Next.js 14 (App Router), TypeScript, Tailwind CSS, and Groq — interactive products, not static code samples. API keys stay server-side in Next.js API routes.
 
+## Try the demo
+
+Use a short public FAQ, review the draft and compare the second mode with a small synthetic code change. Keep client material out of sample prompts.
+
+[Open the demo](https://ai-faq-reply-drafter.vercel.app) · [Inspect CI runs](https://github.com/Sohail-AI-Architect/ai-faq-reply-drafter/actions)
+
 ## The Problem
 
 - **Support teams** spend 3–5 minutes per ticket rewriting known FAQ answers into professional replies.
@@ -109,6 +115,17 @@ Drafted reply from a live Groq response (`3 FAQs used`):
 - **Tailwind CSS** — responsive, minimal UI
 - **Groq SDK** — fast inference via `qwen/qwen3.8-27b`
 - **lucide-react** — icon system
+
+<details>
+<summary>Blank configuration checklist</summary>
+
+Copy only the settings you need into local environment files. Keep credentials outside Git.
+
+| Template | Variable | Local value |
+| --- | --- | --- |
+| [.env.example](.env.example) | `GROQ_API_KEY` | |
+
+</details>
 
 ## Setup
 
