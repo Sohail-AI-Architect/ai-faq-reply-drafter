@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import {
   Code2,
   Copy,
@@ -67,12 +67,9 @@ export default function CodeReviewerUI() {
   const [latency, setLatency] = useState<number | null>(null);
   const [showCopyToast, setShowCopyToast] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [lineCount, setLineCount] = useState(1);
+  const lineCount = Math.max(code.split("\n").length, 16);
   const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    setLineCount(Math.max(code.split("\n").length, 16));
-  }, [code]);
 
   const handleReview = useCallback(async () => {
     if (!code.trim()) return;
