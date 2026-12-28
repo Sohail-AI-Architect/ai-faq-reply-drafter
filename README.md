@@ -1,13 +1,19 @@
 # AI Workers Demo — AI Code Review & FAQ Reply Drafter
 
-![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16.5.3-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Groq](https://img.shields.io/badge/Groq-Qwen--3.6--27B-F55036?logo=groq&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![CI](https://github.com/Sohail-AI-Architect/ai-faq-reply-drafter/actions/workflows/ci.yml/badge.svg)
 
-Two working AI tools built with Next.js 14 (App Router), TypeScript, Tailwind CSS, and Groq — interactive products, not static code samples. API keys stay server-side in Next.js API routes.
+Two working AI tools built with Next.js 16.5.3 (App Router), TypeScript, Tailwind CSS, and Groq. API keys stay server-side in Next.js API routes.
+
+## Try the demo
+
+Use a short public FAQ, review the draft and compare the second mode with a small synthetic code change. Keep client material out of sample prompts.
+
+[Open the demo](https://ai-faq-reply-drafter.vercel.app) · [Inspect CI runs](https://github.com/Sohail-AI-Architect/ai-faq-reply-drafter/actions)
 
 ## The Problem
 
@@ -104,17 +110,28 @@ Drafted reply from a live Groq response (`3 FAQs used`):
 
 ## Tech Stack
 
-- **Next.js 14.2** (App Router) — API routes keep the Groq API key server-side
+- **Next.js 16.5.3** (App Router) — API routes keep the Groq API key server-side
 - **TypeScript** (strict) — type safety throughout
 - **Tailwind CSS** — responsive, minimal UI
 - **Groq SDK** — fast inference via `qwen/qwen3.8-27b`
 - **lucide-react** — icon system
 
+<details>
+<summary>Blank configuration checklist</summary>
+
+Copy only the settings you need into local environment files. Keep credentials outside Git.
+
+| Template | Variable | Local value |
+| --- | --- | --- |
+| [.env.example](.env.example) | `GROQ_API_KEY` | |
+
+</details>
+
 ## Setup
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9 or newer
 - A Groq API key from [console.groq.com](https://console.groq.com)
 
 ### 1. Install dependencies
